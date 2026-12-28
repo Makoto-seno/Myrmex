@@ -1,0 +1,10 @@
+Myrmex
+Copyright 2026 Makoto Seno
+
+Myrmex studies the text weights of Qwen/Qwen3.5-2B-Base (Qwen Team).
+https://huggingface.co/Qwen/Qwen3.5-2B-Base
+Upstream license: Apache License 2.0.
+
+Myrmex modifications include mixed-precision packing, low-rank corrections
+and interchangeable domain-specific residuals. Upstream rights remain
+with their respective holders. This repository contains research records.
