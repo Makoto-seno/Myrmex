@@ -1,4 +1,8 @@
-# Myrmex
+# Myrmex v0.1 · Research preview
+
+[Hugging Face](https://huggingface.co/fffsum/Myrmex-v0.1) · [Apache 2.0](LICENSE) · [Attribution](NOTICE) · [Citation](CITATION.cff)
+
+Qwen3.5-2B-Base のテキスト重みを INT3/INT4 に圧縮し、汎用補正の上に一般・小説・対話・コードの専門補正を手動で切り替える研究用モデルです。
 
 既存の小型言語モデルに対する後付け重み圧縮と、圧縮による個体差を利用したモデル間協調の研究。
 
@@ -8,7 +12,7 @@
 
 対象は Qwen3.5-2B-Base のテキスト重み（BF16 3,763,655,360 B、1,881,827,680 パラメータ）。全INT4＋低ランク補正の980,415,859 B版は、元の重み容量から約73.95%削減し、同一評価位置のmain PPLが12.2989から14.7460、tail PPLが10.5371から12.4812になった（受領JSON・系列別集計・算術検算済み）。
 
-R11で定めたmain PPLの悪化20%以内を満たしたが、生成終了率などには劣化が残る。R11の評価は圧縮パックからBF16へ復元したモデルで行われ、圧縮形式の直接推論・実メモリ節約・高速化は未検証。全体1.5–2 bpwでの実用品質維持も未達。
+R11で定めたmain PPLの悪化20%以内を満たしたが、生成終了率などには劣化が残る。R11の評価は圧縮パックからBF16へ復元したモデルで行われ、R11当時は直接推論・実メモリ節約・高速化を未検証。全体1.5–2 bpwでの実用品質維持も未達。
 
 - [R1–R11 研究記録・実験結果・失敗と限界](docs/compression-r1-r11.md)
 - [全テキスト重みの容量・評価表（CSV）](results/full-text-comparison.csv)
@@ -29,8 +33,17 @@ R11で定めたmain PPLの悪化20%以内を満たしたが、生成終了率な
 
 ### 位置情報に関する訂正
 
-R20.1の監査でR19の復元CLIにおけるRoPE初期化不良が判明した。R19の当該生成・評価とR20のattempt2旧基準値は使用しない。監査報告ではR20の最終比較とR19のGGUFは影響範囲外。修正版の再検証（R20.2）と高速化試験（R21）は結果待ち。
+R20.1の監査でR19の復元CLIにおけるRoPE初期化不良が判明した。R19の当該生成・評価とR20のattempt2旧基準値は使用しない。監査報告ではR20の最終比較とR19のGGUFは影響範囲外。R20.2で初期化を修正し、全バッファが元モデルと完全一致すること、補正を元に戻せること、切替時にKVキャッシュが無効化されることを確認した。
 
-## English abstract
+### R21 デコード測定
 
-Myrmex studies mixed-precision compression of Qwen3.5-2B-Base text weights and interchangeable low-rank corrections. The packed prototype reduced resident weight bytes by 78% with slower decoding than BF16 reconstruction. Generation quality gains remain unconfirmed. Corrected CLI validation is pending.
+| 経路 | 常駐重み（B） | デコード（token/s） |
+|---|---:|---:|
+| 圧縮直接推論（CUDA Graph） | 826,489,536 | 76.6 |
+| BF16復元 | 3,763,655,360 | 61.7 |
+
+R21内での速度差は約24.1%。常駐重みの削減率は約78.0%。プロンプト処理を含む総所要時間やピークVRAMの改善率はこの表からはわからない。R20とR21は実行条件が異なるため、各試験内で比較する。
+
+## English summary
+
+Myrmex combines mixed-precision text weights from [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base) with a general correction and four manually selectable residuals. R20.2 corrected rotary initialization and verified buffer parity, reversible switching and KV cache invalidation. In R21, packed CUDA Graph decoding reached 76.6 tokens/s versus 61.7 for BF16 reconstruction. Resident weight storage fell by 78.0%. These are experiment-specific measurements. The 768-generation evaluation did not establish an improvement in generation quality. This repository hosts the research record. See Hugging Face for distribution details.
