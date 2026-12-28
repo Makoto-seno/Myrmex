@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite Myrmex if you use this research."
+title: "Myrmex: Mixed-precision language model compression with interchangeable corrections"
+authors:
+  - family-names: Seno
+    given-names: Makoto
+repository-code: "https://github.com/Makoto-seno/Myrmex"
+license: Apache-2.0
